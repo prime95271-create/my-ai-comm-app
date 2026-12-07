@@ -251,7 +251,7 @@
         var bb = document.createElement("b");
         bb.textContent = ag ? ag.status : "대기";
         var bs = document.createElement("span");
-        bs.textContent = ag ? (ag.stageLabel + " · " + ag.pct + "%") : "연결 대기";
+        bs.textContent = ag ? (ag.stageLabel + " · " + ag.pct + "%") : "보고 없음";
         b.append(bb, bs);
         var cp = cur.el.querySelector(".cp");
         if (cp) cp.textContent = ag ? ag.pct + "%" : "—";
@@ -806,7 +806,7 @@
   function tick() {
     if (document.hidden) return;
     state.countdown = Math.max(0, state.countdown - 1);
-    el.nextPoll.textContent = state.countdown + "s";
+    el.nextPoll.textContent = state.authFailed ? "정지" : state.countdown + "s";
     if (state.countdown === 0) {
       state.countdown = POLL_MS / 1000;
       if (!state.authFailed) pull(false);
