@@ -85,6 +85,10 @@ button.danger { color: var(--danger); border-color: #4a2b2b; }
   color: var(--muted); font-size: calc(var(--fs) - 1px); padding: 11px 4px 10px;
 }
 .tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
+/* 탭이 5개(전체·1~4번)라 좁은 화면에서 글씨를 키워도 잘리지 않게 좌우 여백을 줄인다 */
+@media (max-width: 400px) {
+  .tab { padding-left: 2px; padding-right: 2px; }
+}
 .tab .dot {
   position: absolute; top: 8px; right: 6px;
   width: 8px; height: 8px; border-radius: 50%;
