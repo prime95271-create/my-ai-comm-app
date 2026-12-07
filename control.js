@@ -417,16 +417,24 @@
 
   function floorPoint() {
     var r = stageRect();
+    if (r.width < 560) {
+      var left = Math.random() < 0.5;
+      return {
+        x: left ? 60 + Math.random() * (r.width * 0.24) : r.width * 0.62 + Math.random() * (r.width * 0.26),
+        y: r.height * 0.44 + Math.random() * r.height * 0.38
+      };
+    }
     return { x: 90 + Math.random() * (r.width - 180), y: r.height * 0.42 + Math.random() * r.height * 0.42 };
   }
 
   function pickTarget(c) {
     var roll = Math.random();
-    if (roll < 0.42) {
+    var narrow = stageRect().width < 560;
+    if (roll < (narrow ? 0.62 : 0.42)) {
       var p = nodeCenter(c.id);
-      return { x: p.x + (Math.random() * 70 - 35), y: p.y + (Math.random() * 40 - 20) };
+      return { x: p.x + (Math.random() * 56 - 28), y: p.y + (Math.random() * 34 - 17) };
     }
-    if (roll < 0.56) {
+    if (!narrow && roll < 0.56) {
       var cc = coreCenter();
       return { x: cc.x + (Math.random() * 120 - 60), y: cc.y + (Math.random() * 80 - 40) };
     }

@@ -64,7 +64,7 @@ a { color: inherit; text-decoration: none; }
   box-shadow: 0 0 20px rgba(77, 232, 255, .25), inset 0 0 12px rgba(77, 232, 255, .18);
 }
 .brand-txt { display: flex; flex-direction: column; line-height: 1.15; }
-.brand-txt b { font-size: 15.5px; letter-spacing: .02em; }
+.brand-txt b { font-size: 15.5px; letter-spacing: .02em; white-space: nowrap; }
 .brand-txt em {
   font-style: normal; font-size: 9px; letter-spacing: .28em;
   color: var(--cy); opacity: .75; font-family: ui-monospace, Menlo, Consolas, monospace;
@@ -396,15 +396,19 @@ a { color: inherit; text-decoration: none; }
 }
 .card .nm { font-weight: 700; font-size: 14px; }
 .card .role { font-size: 10.5px; color: var(--dim-2); margin-left: auto; text-align: right; }
-.card .st-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px; }
+.card .st-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px; flex-wrap: nowrap; }
 .pill {
   font-size: 10.5px; padding: 1.5px 8px; border-radius: 20px; font-weight: 700;
-  border: 1px solid transparent;
+  border: 1px solid transparent; white-space: nowrap; flex: none;
+}
+.card .st-row .sl {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 11px; color: var(--dim);
 }
 .pill.done { color: #06231a; background: var(--ok); }
 .pill.working { color: #041a22; background: var(--cy); }
 .pill.waiting { color: #241a00; background: var(--warn); }
-.card .pct { margin-left: auto; font-family: ui-monospace, Menlo, monospace; font-size: 15px; color: var(--c); }
+.card .pct { margin-left: auto; font-family: ui-monospace, Menlo, monospace; font-size: 15px; color: var(--c); flex: none; }
 .card .pct small { font-size: 9.5px; opacity: .6; }
 .bar { height: 6px; border-radius: 4px; background: rgba(255, 255, 255, .08); overflow: hidden; }
 .bar i {
@@ -581,6 +585,7 @@ a { color: inherit; text-decoration: none; }
   .node .st { font-size: 9.5px; padding: 0 6px; }
   .cur .bub { font-size: 9.5px; padding: 3px 7px; }
   .cur .bub b { font-size: 9.5px; }
+  .cur .bub span { display: none; }
   .cur .tag { font-size: 9.5px; padding: 1px 6px; left: 15px; top: 20px; }
   .seg { width: 100%; }
   .segbtn { flex: 1; padding: 9px 6px; }
@@ -592,6 +597,9 @@ a { color: inherit; text-decoration: none; }
   .console { padding: 13px; }
   .targets { gap: 6px; }
   .chip { padding: 6px 11px; font-size: 11.5px; }
+}
+@media (max-width: 560px) {
+  .brand-txt { display: none; }
 }
 @media (max-width: 380px) {
   .nav a:nth-child(2) { display: none; } /* 아주 좁은 화면: 원고 리더 링크 접기 */
