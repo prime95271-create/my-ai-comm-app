@@ -2,11 +2,12 @@
  * 앱 껍데기(HTML/CSS/JS/아이콘)만 캐시합니다.
  * 대화 내용과 토큰은 절대 캐시하거나 저장하지 않습니다.
  */
-var CACHE = "my-ai-comm-shell-v3";
+var CACHE = "my-ai-comm-shell-v4";
 
 var ASSETS = [
   "./",
   "./index.html",
+  "./reader.html",
   "./style.css",
   "./app.js",
   "./manifest.json",
@@ -59,7 +60,12 @@ self.addEventListener("fetch", function (event) {
       return response;
     }).catch(function () {
       return caches.match(request).then(function (cached) {
-        return cached || caches.match("./index.html");
+        if (cached) return cached;
+        // 원고 리더(reader.html)는 소통창이 아니라 같은 리더로 되돌린다
+        if (request.mode === "navigate" && url.pathname.indexOf("/reader.html") > -1) {
+          return caches.match("./reader.html");
+        }
+        return caches.match("./index.html");
       });
     })
   );
