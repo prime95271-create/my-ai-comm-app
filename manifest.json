@@ -7,6 +7,14 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
+  "shortcuts": [
+    {
+      "name": "3D 피클 관제탑",
+      "short_name": "관제탑",
+      "url": "./control.html",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    }
+  ],
   "background_color": "#0f1115",
   "theme_color": "#0f1115",
   "icons": [

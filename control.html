@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04070f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="관제탑">
+<meta name="description" content="네 마리 피클의 작업 상황과 진행률을 한눈에 보는 3D 관제탑">
+<title>3D 피클 관제탑</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./control.css">
+</head>
+<body>
+
+<header class="hud">
+  <a class="brand" href="./index.html" aria-label="소통창으로">
+    <span class="brand-mark" aria-hidden="true">🛸</span>
+    <span class="brand-txt"><b>피클 관제탑</b><em>PICKLE CONTROL</em></span>
+  </a>
+  <nav class="nav">
+    <a href="./index.html">소통창</a>
+    <a href="./reader.html">원고 리더</a>
+    <a class="on" href="./control.html">관제탑</a>
+  </nav>
+  <div class="conn wait" id="conn" role="status" aria-live="polite">
+    <i></i><span id="conn-txt">확인 중</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="notice hidden" id="setup-notice">
+    <span>🔑 GitHub 토큰이 이 기기에 없습니다. 한 번만 넣으면 소통창과 같은 설정을 함께 씁니다.</span>
+    <button id="open-setup" type="button">연결 설정</button>
+  </div>
+
+  <div class="seg" role="tablist" aria-label="화면 선택">
+    <button class="segbtn on" data-pane="stage" role="tab" aria-selected="true">관제 스테이지</button>
+    <button class="segbtn" data-pane="command" role="tab" aria-selected="false">관제 명령</button>
+  </div>
+
+  <!-- ── 스테이지 ─────────────────────────────────────────── -->
+  <section class="pane on" id="pane-stage" role="tabpanel">
+
+    <div class="stage" id="stage">
+      <div class="sky" id="sky" aria-hidden="true"></div>
+      <div class="aurora" aria-hidden="true"></div>
+      <div class="horizon" aria-hidden="true"></div>
+      <div class="floor" aria-hidden="true"></div>
+
+      <div class="core" id="core" role="button" tabindex="0" aria-label="전체 진행률 보기">
+        <div class="beam" aria-hidden="true"></div>
+        <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
+        <svg class="gauge" viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4de8ff"/>
+              <stop offset="55%" stop-color="#7aa8ff"/>
+              <stop offset="100%" stop-color="#b98bff"/>
+            </linearGradient>
+          </defs>
+          <circle class="gauge-bg" cx="100" cy="100" r="86"/>
+          <circle class="gauge-arc" id="gauge-arc" cx="100" cy="100" r="86"/>
+        </svg>
+        <div class="core-num"><b id="total-pct">--</b><i>%</i></div>
+        <div class="core-cap">총 진행률 <span id="total-meta">· 회신 0/4</span></div>
+      </div>
+
+      <div class="node" data-agent="1" id="node-1" role="button" tabindex="0" aria-label="1번 무삥 최근 보고">
+        <span class="disc"><b>1</b><i class="halo"></i></span>
+        <span class="nm">무삥</span><span class="st">—</span>
+      </div>
+      <div class="node" data-agent="2" id="node-2" role="button" tabindex="0" aria-label="2번 무뎅 최근 보고">
+        <span class="disc"><b>2</b><i class="halo"></i></span>
+        <span class="nm">무뎅</span><span class="st">—</span>
+      </div>
+      <div class="node" data-agent="3" id="node-3" role="button" tabindex="0" aria-label="3번 무뚠 최근 보고">
+        <span class="disc"><b>3</b><i class="halo"></i></span>
+        <span class="nm">무뚠</span><span class="st">—</span>
+      </div>
+      <div class="node" data-agent="4" id="node-4" role="button" tabindex="0" aria-label="4번 쏨땀 최근 보고">
+        <span class="disc"><b>4</b><i class="halo"></i></span>
+        <span class="nm">쏨땀</span><span class="st">—</span>
+      </div>
+
+      <div class="cursors" id="cursors" aria-hidden="true"></div>
+    </div>
+
+    <div class="strip">
+      <div class="strip-l">
+        <b>실시간 연동 · Issue #1</b>
+        <span id="strip-sub">15초마다 새 보고를 받아옵니다.</span>
+      </div>
+      <div class="strip-r">
+        <span class="count" id="next-poll">15s</span>
+        <button class="btn ghost" id="refresh" type="button">새로고침</button>
+      </div>
+    </div>
+
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <!-- ── 관제 명령 ────────────────────────────────────────── -->
+  <section class="pane" id="pane-command" role="tabpanel">
+
+    <div class="console">
+      <div class="console-head">
+        <h2>관제 명령</h2>
+        <p>대상을 고르고 지시를 적으면 <b>Issue #1</b>에 <code>[나] [방:N]</code> 댓글로 바로 게시됩니다. 피클들은 자기 확인 주기(5분)에 회신하고, 이 화면은 15초마다 그 회신을 받아옵니다.</p>
+      </div>
+
+      <div class="targets" id="targets" role="group" aria-label="명령 대상">
+        <button class="chip on" data-target="all" type="button" aria-pressed="true"><span class="d"></span>전체</button>
+        <button class="chip on" data-target="1" type="button" aria-pressed="true"><span class="d"></span>1번 무삥</button>
+        <button class="chip on" data-target="2" type="button" aria-pressed="true"><span class="d"></span>2번 무뎅</button>
+        <button class="chip on" data-target="3" type="button" aria-pressed="true"><span class="d"></span>3번 무뚠</button>
+        <button class="chip on" data-target="4" type="button" aria-pressed="true"><span class="d"></span>4번 쏨땀</button>
+      </div>
+
+      <textarea id="cmd-input" placeholder="예) 29장은 다음 장에서 풀리더라도 그 자리에서 뜻이 잡히게 써라. 절대 줄이지 마라." aria-label="지시 사항"></textarea>
+
+      <div class="preview">
+        <span>게시될 내용</span>
+        <pre id="preview">[나] </pre>
+      </div>
+
+      <button class="send" id="send" type="button">명령 발송</button>
+      <p class="msg" id="cmd-msg" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="history">
+      <h3>최근 지시</h3>
+      <div id="history"><div class="hitem"><span class="hb">아직 불러온 지시가 없습니다.</span></div></div>
+    </div>
+  </section>
+</main>
+
+<!-- ── 최근 보고 전문 ─────────────────────────────────────── -->
+<div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="sheet" id="sheet">
+    <div class="sh-hd"><span class="dot"></span><h3 id="modal-title">최근 보고</h3>
+      <button class="close" id="modal-close" type="button" aria-label="닫기">×</button>
+    </div>
+    <div class="meta2" id="modal-meta"></div>
+    <pre class="body" id="modal-body"></pre>
+    <div class="prev-h" id="prev-head">이전 보고</div>
+    <div id="modal-prev"></div>
+  </div>
+</div>
+
+<!-- ── 연결 설정 ─────────────────────────────────────────── -->
+<div class="modal hidden" id="setup" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+  <div class="sheet" style="max-width:460px">
+    <div class="sh-hd"><span class="dot" style="--c:#4de8ff"></span><h3 id="setup-title">GitHub 연결</h3>
+      <button class="close" id="setup-close" type="button" aria-label="닫기">×</button>
+    </div>
+    <p class="hintline" style="margin:0 0 14px">
+      소통창(index.html)과 <b>같은 저장소·같은 토큰</b>을 씁니다. 이미 소통창에서 연결했다면 입력할 필요 없습니다.
+      토큰은 이 기기의 브라우저(localStorage)에만 저장됩니다.
+    </p>
+    <div class="field">
+      <label for="s-repo">저장소</label>
+      <input id="s-repo" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="prime95271-create/my-ai-comm">
+    </div>
+    <div class="field">
+      <label for="s-token">GitHub 토큰 (Fine-grained PAT)</label>
+      <input id="s-token" type="password" autocomplete="off" placeholder="github_pat_...">
+    </div>
+    <p class="hintline">필요 권한: Issues — Read and write, Contents — Read and write</p>
+    <p class="msg" id="setup-msg"></p>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn ghost" id="setup-cancel" type="button" style="flex:1">취소</button>
+      <button class="btn" id="setup-save" type="button" style="flex:2">저장하고 연결</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./control-parse.js"></script>
+<script src="./control.js"></script>
+</body>
+</html>
