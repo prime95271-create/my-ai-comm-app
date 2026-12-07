@@ -105,9 +105,10 @@
   function matchesRoom(body, room) {
     if (room === "all") return true;
     var head = (body || "").slice(0, 80), m;
-    m = ROOM_RE.exec(head);
-    if (m) return m[1] === room;
+    // 그 AI가 쓴 글은 자기 탭에도 모인다 ([4번] 쏨땀의 보고가 4번 탭에서 빠지지 않도록)
     m = AI_TAG_RE.exec(head);
+    if (m && m[1] === room) return true;
+    m = ROOM_RE.exec(head);
     if (m) return m[1] === room;
     return false;
   }
