@@ -113,7 +113,7 @@
   .sound{
     position:absolute;
     left:50%;
-    bottom:calc(64px + env(safe-area-inset-bottom));
+    top:14px;
     transform:translateX(-50%);
     display:inline-flex;
     align-items:center;
@@ -133,7 +133,7 @@
     white-space:nowrap;
   }
   .sound svg{width:16px;height:16px;flex:0 0 auto}
-  .sound.hide{opacity:0;transform:translateX(-50%) translateY(6px);pointer-events:none}
+  .sound.hide{opacity:0;transform:translateX(-50%) translateY(-6px);pointer-events:none}
   .sound.on{opacity:0;pointer-events:none}
 
   figcaption{
