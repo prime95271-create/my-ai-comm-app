@@ -499,6 +499,10 @@ a { color: inherit; text-decoration: none; }
 .msg.err { color: var(--bad); }
 .msg.ok { color: var(--ok); }
 
+.fine-note {
+  margin: 12px 2px 0; font-size: 11px; line-height: 1.65; color: var(--dim-2);
+}
+
 .history { margin-top: 18px; }
 .history h3 { font-size: 13px; color: var(--dim); font-weight: 600; letter-spacing: .06em; margin: 0 0 8px; }
 .hitem {
