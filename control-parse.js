@@ -54,6 +54,10 @@
   /* ── 한 보고의 단계 판정 ──────────────────────────────────── */
   function stageOf(text) {
     var s = headOf(text, 260);
+    var raw = String(text || "");
+    // 표·소제목·굵은 글씨로 짜인 긴 글은 그 자체가 보고서다.
+    var structured = raw.length >= 280 &&
+      (/^\s*#{1,4}\s/m.test(raw) || /^\s*\|/m.test(raw) || (raw.match(/\*\*/g) || []).length >= 4);
 
     // 명시적 진행률: "진행률 60%", "60% 완료" 같은 형태만 인정한다.
     var pct = null;
@@ -69,6 +73,9 @@
     }
     if (/중간\s*보고/.test(s)) {
       return { stage: "mid", label: "중간 보고", pct: pct, base: 62 };
+    }
+    if (structured) {
+      return { stage: "report", label: "보고 제출", pct: pct, base: 78 };
     }
     if (/1차|2차|목록|제출|검수\s*결과|보고\s*$|보고합니다|보고드립니다|업로드/.test(s)) {
       return { stage: "report", label: "보고 제출", pct: pct, base: 78 };
