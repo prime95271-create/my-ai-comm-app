@@ -26,6 +26,7 @@
     tab: "stage",
     targets: { all: true, "1": true, "2": true, "3": true, "4": true },
     sending: false,
+    authFailed: false,
     seenAgentMax: {},
     firstLoad: true,
     demoSeq: 900000
@@ -128,7 +129,7 @@
   async function pull(force) {
     if (!state.demo && (!state.cfg.token || !state.cfg.repo)) {
       setConn("wait", "토큰 없음");
-      el.notice.classList.remove("hidden");
+      showNotice("none");
       return;
     }
     if (state.polling) return;
@@ -152,6 +153,7 @@
       analyse();
       renderAll();
       setConn("live", state.demo ? "데모" : "연결됨");
+      state.authFailed = false;
       el.notice.classList.add("hidden");
       if (!isFirst) flashNew(added);
       state.firstLoad = false;
@@ -159,6 +161,7 @@
     } catch (e) {
       setConn("err", "오류");
       el.stripSub.textContent = "연결 오류: " + e.message;
+      if (/401|403|404/.test(e.message)) { state.authFailed = true; showNotice("err"); }
       toast("연결 오류: " + e.message, 4200);
     } finally {
       state.polling = false;
@@ -616,6 +619,15 @@
     if (name === "stage") layoutCursorsHome(false);
   }
 
+  function showNotice(kind) {
+    if (kind === "none") {
+      el.noticeTxt.textContent = "🔑 GitHub 토큰이 이 기기에 없습니다. 한 번만 넣으면 소통창과 같은 설정을 함께 씁니다.";
+    } else {
+      el.noticeTxt.textContent = "⚠ 연결이 거부되었습니다. 토큰 권한·만료를 확인하고 다시 넣어 주세요.";
+    }
+    el.notice.classList.remove("hidden");
+  }
+
   function setConn(kind, text) {
     el.conn.className = "conn " + kind;
     el.connTxt.textContent = text;
@@ -649,6 +661,7 @@
     if (!token) { el.setupMsg.textContent = "토큰을 넣어 주세요."; el.setupMsg.className = "msg err"; return; }
     saveCfg({ repo: repo, token: token });
     closeSetup();
+    state.authFailed = false;
     setConn("wait", "연결 중");
     pull(true);
     toast("연결했습니다");
@@ -713,6 +726,7 @@
     el.nextPoll = document.getElementById("next-poll");
     el.refresh = document.getElementById("refresh");
     el.notice = document.getElementById("setup-notice");
+    el.noticeTxt = document.getElementById("notice-txt");
     el.input = document.getElementById("cmd-input");
     el.preview = document.getElementById("preview");
     el.send = document.getElementById("send");
@@ -755,7 +769,7 @@
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); sendCommand(); }
     });
     el.send.addEventListener("click", sendCommand);
-    el.refresh.addEventListener("click", function () { pull(true); });
+    el.refresh.addEventListener("click", function () { state.authFailed = false; pull(true); });
     document.getElementById("open-setup").addEventListener("click", openSetup);
     document.getElementById("setup-save").addEventListener("click", saveSetup);
     document.getElementById("setup-close").addEventListener("click", closeSetup);
@@ -795,7 +809,7 @@
     el.nextPoll.textContent = state.countdown + "s";
     if (state.countdown === 0) {
       state.countdown = POLL_MS / 1000;
-      pull(false);
+      if (!state.authFailed) pull(false);
     }
   }
 
@@ -819,7 +833,7 @@
       pull(true);
     } else {
       setConn("wait", "토큰 없음");
-      el.notice.classList.remove("hidden");
+      showNotice("none");
     }
 
     setInterval(tick, 1000);

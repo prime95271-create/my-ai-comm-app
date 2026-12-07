@@ -101,6 +101,8 @@
 
     var humanLast = 0, humanLastBody = "", humanLastAt = 0;
     var today = dayKey(now);
+    // 지시가 누구에게 간 것인지: [방:N] 이 있으면 그 번호만, 없으면 전체
+    var orderFor = { "1": 0, "2": 0, "3": 0, "4": 0 };
 
     list.forEach(function (c) {
       var p = stripLeads(c.body);
@@ -109,10 +111,21 @@
       c._agent = k.agent;
       c._rest = p.rest;
       c._ts = ts(c);
-      if (k.kind === "human" && c._ts >= humanLast) {
-        humanLast = c._ts;
-        humanLastBody = p.rest;
-        humanLastAt = c._ts;
+      if (k.kind === "human") {
+        var rooms = [];
+        p.tags.forEach(function (t) {
+          var m = /^방\s*:\s*(\d+)$/.exec(t);
+          if (m) rooms.push(m[1]);
+        });
+        if (!rooms.length) rooms = ["1", "2", "3", "4"];
+        rooms.forEach(function (id) {
+          if (orderFor[id] != null && c._ts > orderFor[id]) orderFor[id] = c._ts;
+        });
+        if (c._ts >= humanLast) {
+          humanLast = c._ts;
+          humanLastBody = p.rest;
+          humanLastAt = c._ts;
+        }
       }
     });
 
@@ -139,8 +152,8 @@
       out.lastAt = last._ts;
       out.lastBody = last._rest;
 
-      if (humanLast && last._ts < humanLast) {
-        // 마지막 지시 이후 아직 회신이 없다 → 새 지시 대기
+      if (orderFor[a.id] && last._ts < orderFor[a.id]) {
+        // 이 피클에게 온 마지막 지시 이후 아직 회신이 없다 → 새 지시 대기
         out.status = "대기";
         out.stage = "waiting";
         out.stageLabel = "새 지시 대기";
@@ -166,6 +179,7 @@
       replied: replied,
       totalAgents: agents.length,
       lastHuman: humanLastAt ? { at: humanLastAt, body: humanLastBody } : null,
+      orders: orderFor,
       count: list.length,
       updatedAt: now
     };
