@@ -12,8 +12,8 @@
   var FONT_MIN = 13;
   var FONT_MAX = 26;
   var STORE = "myaicomm.v1";
-  var ROOMS = ["all", "1", "2", "3"];
-  var ROOM_LABEL = { all: "전체", "1": "1번", "2": "2번", "3": "3번" };
+  var ROOMS = ["all", "1", "2", "3", "4"];
+  var ROOM_LABEL = { all: "전체", "1": "1번", "2": "2번", "3": "3번", "4": "4번" };
 
   var ROOM_RE = /\[방\s*:\s*(\d+)\s*\]/;
   var AI_TAG_RE = /\[(\d+)\s*번\]/;
