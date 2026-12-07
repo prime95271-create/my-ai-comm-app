@@ -237,9 +237,13 @@
     if (!video.muted) return;
     video.muted = false;
     video.volume = 1;
-    btn.classList.add('on');
     var p = video.play();
     if (p && typeof p.catch === 'function') p.catch(function () {});
+    // 손을 뗀 뒤에 힌트를 지운다 — 누르는 도중에 버튼이 사라져
+    // 탭이 영상으로 넘어가 재생이 멈추는 일을 막는다
+    setTimeout(function () {
+      if (!video.muted) btn.classList.add('on');
+    }, 320);
   }
 
   // 탭 한 번에 소리 켜기 (영상·버튼 어디를 눌러도)
@@ -276,6 +280,10 @@
   setTimeout(function () {
     if (!video.muted) hideHint();
   }, 2500);
+  // 마우스가 있는 넓은 화면에서는 4초 뒤 힌트를 접는다(다시 재생하면 위 play 핸들러가 되살린다)
+  if (window.matchMedia('(pointer:fine)').matches) {
+    setTimeout(hideHint, 4000);
+  }
 
   // 화면을 벗어나면 멈추고, 돌아오면 이어 본다 (배터리·데이터 절약)
   document.addEventListener('visibilitychange', function () {
