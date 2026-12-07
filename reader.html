@@ -633,7 +633,7 @@ async function fetchBook(){
 
   /* 2) 파일 본문 */
   var rawRes = await fetch(API + '/repos/' + DATA_REPO + '/contents/' + DATA_PATH +
-      '?ref=' + encodeURIComponent(sha || 'main') + '&t=' + Date.now(), {
+      '?ref=main&t=' + Date.now(), {
     headers: headers('application/vnd.github.raw'), cache: 'no-store'
   });
   if (!rawRes.ok) throw new Error(describe(rawRes));
