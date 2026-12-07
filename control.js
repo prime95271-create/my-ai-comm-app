@@ -250,6 +250,8 @@
         var bs = document.createElement("span");
         bs.textContent = ag ? (ag.stageLabel + " · " + ag.pct + "%") : "연결 대기";
         b.append(bb, bs);
+        var cp = cur.el.querySelector(".cp");
+        if (cp) cp.textContent = ag ? ag.pct + "%" : "—";
         cur.el.classList.toggle("dim", !ag || ag.status === "대기");
       }
     });
@@ -393,6 +395,8 @@
   function goTo(c, x, y, dur, onArrive) {
     var p = clampPos(x, y);
     c.x = p.x; c.y = p.y;
+    var w = stageRect().width;
+    c.el.classList.toggle("flip", p.x > w * 0.58);
     c.el.style.transitionDuration = (dur || 1900) + "ms";
     c.el.style.transform = "translate3d(" + p.x + "px," + p.y + "px,0)";
     clearTimeout(c.moveTimer);
@@ -599,6 +603,7 @@
     });
     document.getElementById("pane-stage").classList.toggle("on", name === "stage");
     document.getElementById("pane-command").classList.toggle("on", name === "command");
+    try { history.replaceState(null, "", name === "command" ? "#command" : location.pathname + location.search); } catch (e) { /* 무시 */ }
     if (name === "command") setTimeout(function () { el.input.focus(); }, 60);
     if (name === "stage") layoutCursorsHome(false);
   }
@@ -810,6 +815,10 @@
     }
 
     setInterval(tick, 1000);
+
+    if (/command/.test(location.hash) || /[?&]tab=command\b/.test(location.search)) {
+      setTab("command");
+    }
 
     if ("serviceWorker" in navigator && location.protocol === "https:") {
       navigator.serviceWorker.register("./sw.js").catch(function () {});
