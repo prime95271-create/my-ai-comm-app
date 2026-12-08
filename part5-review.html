@@ -240,7 +240,36 @@ textarea{
   background:var(--paper); color:var(--ink); font-family:var(--serif); font-size:calc(var(--fs) * .84);
   line-height:1.85; min-height:150px; resize:vertical;
 }
-textarea.memo{min-height:40px; height:40px; font-family:var(--ui); font-size:12.5px; line-height:1.5; padding:10px 12px; resize:vertical; margin-top:11px}
+/* ── 수정 문장 한 줄 저장 ───────────────── */
+.sentrow{display:flex; gap:8px; align-items:center; margin-top:11px}
+.sentrow input{
+  flex:1; min-width:0; height:44px; padding:0 13px; border:1px solid var(--line-2); border-radius:9px;
+  background:var(--paper); color:var(--ink); font-family:var(--ui);
+  font-size:max(14px, calc(var(--fs) * .64)); line-height:1.4;
+}
+.sentrow input::placeholder{color:var(--ink-3); font-size:max(12.5px, calc(var(--fs) * .56))}
+.sentrow input:focus{outline:2px solid var(--accent); outline-offset:1px}
+.sentrow.saved input{border-color:var(--ok); background:var(--ok-soft)}
+.btn.mini{min-height:44px; padding:0 16px; flex:0 0 auto; font-size:max(13.5px, calc(var(--fs) * .62))}
+.sbadge{font-size:12px; font-weight:800; color:var(--ok); white-space:nowrap; flex:0 0 auto}
+.sbadge[hidden]{display:none}
+.sentsaved{margin-top:10px; font-size:max(13px, calc(var(--fs) * .62)); line-height:1.7; color:var(--ink-2); background:var(--paper); border:1px dashed var(--line-2); border-radius:8px; padding:9px 11px}
+.sentsaved b{color:var(--ink)}
+.chip.edit{background:var(--blue-soft); color:var(--blue)}
+/* 일반 문단 — 한 문장 남기기 */
+.pnote{margin-top:10px}
+.pnote .pntog{font-size:12.5px}
+.pnrow{display:flex; gap:8px; align-items:center; margin-top:8px}
+.pnrow[hidden]{display:none}
+.pnrow input{
+  flex:1; min-width:0; height:42px; padding:0 13px; border:1px solid var(--line-2); border-radius:9px;
+  background:var(--paper); color:var(--ink); font-family:var(--ui);
+  font-size:max(13.5px, calc(var(--fs) * .62));
+}
+.pnrow input::placeholder{color:var(--ink-3); font-size:max(12px, calc(var(--fs) * .54))}
+.pnrow input:focus{outline:2px solid var(--accent); outline-offset:1px}
+.pnote.saved .pnrow input{border-color:var(--ok); background:var(--ok-soft)}
+.hint{font-size:11.5px; line-height:1.55; color:var(--ink-3); margin:9px 0 0}
 textarea:focus,.btn:focus-visible,.opt:focus-visible,.tbtn:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
 .opts{display:flex; flex-direction:column; gap:8px; margin:4px 0 0}
 .opt{
@@ -386,6 +415,11 @@ textarea:focus,.btn:focus-visible,.opt:focus-visible,.tbtn:focus-visible{outline
         <div class="row"><span>B군 합계</span><b>+55자</b></div>
         <div class="row"><span>뼈 10건</span><b>+1,881자</b></div>
       </div>
+      <div class="rows" style="margin-top:8px; border-top:1px dashed var(--line); padding-top:8px">
+        <div class="row"><span>수정 문장 · 카드</span><b id="rSent">0</b></div>
+        <div class="row"><span>수정 문장 · 문단</span><b id="rPn">0</b></div>
+      </div>
+      <p class="hint">아래 두 줄은 위 52개 진행률과 따로 셉니다.</p>
     </section>
 
     <section class="scard">
@@ -414,7 +448,8 @@ textarea:focus,.btn:focus-visible,.opt:focus-visible,.tbtn:focus-visible{outline
         <mark>빨간 표시</mark> = 고칠 곳<br>
         <ins>파란 글씨</ins> = 추천안에서 새로 들어간 곳<br>
         <u>회색 밑줄</u> = 원고의 밑줄 보호 문장(글자 무변경)<br>
-        카드에서 <b>추천안 확정 · 원문 유지 · 직접 수정</b> 중 하나를 고르면 바로 저장됩니다.
+        카드에서 <b>추천안 확정</b>이나 <b>원문 유지</b>를 고르면 바로 저장됩니다.<br>
+        고치고 싶은 문장은 카드마다 있는 <b>수정 문장</b> 칸에 한 줄로 적고 <b>[저장]</b>(또는 Enter)을 누르면 그 자리에서 저장됩니다. 검토 카드가 없는 문단에는 <b>+ 수정 문장 남기기</b>가 있습니다.
       </p>
     </section>
   </aside>
@@ -533,7 +568,8 @@ function lsDel(k){ try{ localStorage.removeItem(STATE_PREFIX + k); }catch(e){} }
    ══════════════════════════════════════════════════════════ */
 var DATA = null, ITEMS = {}, KEYS = [], PARAS = [], TOTAL = 0;
 var dataSha = '', dataSize = 0, dataTime = '';
-var store = {}, editing = {}, filter = 'all';
+var store = {}, filter = 'all';
+var PNOTES = {}, pnOpen = {};
 
 function setStatus(txt, kind){
   var s = $('status');
@@ -571,7 +607,6 @@ async function fetchData(){
 
 function loadState(){
   store = {};
-  editing = {};
   KEYS.forEach(function(k){
     var raw = lsGet(k);
     if (!raw) return;
@@ -580,6 +615,23 @@ function loadState(){
       if (o && typeof o === 'object') store[k] = o;
     }catch(e){}
   });
+  loadPn();
+}
+
+/* 검토 카드가 없는 문단에 남긴 한 문장 — p5r.pn_{n} */
+function loadPn(){
+  PNOTES = {};
+  try{
+    var pre = STATE_PREFIX + 'pn_';
+    for (var i = 0; i < localStorage.length; i++){
+      var kk = localStorage.key(i);
+      if (!kk || kk.indexOf(pre) !== 0) continue;
+      try{
+        var o = JSON.parse(localStorage.getItem(kk));
+        if (o && typeof o === 'object' && o.sentence) PNOTES[kk.slice(pre.length)] = o;
+      }catch(e){}
+    }
+  }catch(e){}
 }
 
 function applyData(pack, isRefresh){
@@ -697,6 +749,16 @@ function fmtVotes(src){
   return esc(src || '');
 }
 function stOf(k){ return store[k] || {}; }
+function sentOf(k){ var st = stOf(k); return String(st.edit_sentence || '').trim(); }
+function pnGet(n){ return PNOTES[String(n)] || null; }
+function whereOf(k){
+  var it = ITEMS[k];
+  if (!it) return '';
+  if (it.type === 'para') return 'n=' + it.n;
+  if (it.type === 'bone') return 'n=' + it.anchor + (it.pos === 'before' ? ' 앞' : (it.pos === 'after' ? ' 뒤' : ' 안'));
+  if (it.type === 'struct') return 'n=' + it.anchor;
+  return 'n=' + it.n;
+}
 function isDone(k){ return !!(store[k] && store[k].status); }
 function save(k, obj){
   var merged = {}, cur = store[k] || {};
@@ -716,6 +778,7 @@ function proposalText(it){
 }
 function chipFor(it, st){
   if (!st.status) return '';
+  if (st.status === 'edit_saved' || st.status === 'custom_note') return '';
   if (it.type === 'q') return '<span class="chip">답변 · ' + esc(st.choice || '저장됨') + '</span>';
   if (st.status === 'approved'){
     var w = it.type === 'bone' ? '추가 적용' : (it.type === 'struct' ? (it.pos === 'split' ? '분리 적용' : 'h3 적용') : '추천안 확정');
@@ -727,33 +790,41 @@ function chipFor(it, st){
   }
   return '<span class="chip custom">✎ 직접 수정</span>';
 }
-function memoBox(k){
+function sentChip(st){
+  if (!st || !st.edit_sentence) return '';
+  return '<span class="chip edit">✎ 수정 문장 저장</span>';
+}
+/* 카드마다 — 수정할 문장 / 지시 한 줄 + [저장] */
+function sentBox(k){
   var st = stOf(k);
-  return '<textarea class="memo" data-memo="' + k + '" placeholder="메모 (선택) · 나중에 반영할 때 함께 봅니다" spellcheck="false">' +
-    (st.note ? esc(st.note) : '') + '</textarea>';
+  var v = st.edit_sentence ? st.edit_sentence : ((st.status === 'custom' ? '' : st.note) || '');
+  var saved = !!st.edit_sentence;
+  var legacy = (st.status === 'custom' && st.text)
+    ? '<div class="sentsaved">이전에 저장한 수정 문장 — <b>' + esc(st.text) + '</b></div>' : '';
+  return legacy +
+    '<div class="sentrow' + (saved ? ' saved' : '') + '">' +
+      '<input type="text" data-sent="' + k + '" value="' + esc(v) + '" spellcheck="false" ' +
+        'placeholder="수정할 문장이나 지시를 적으세요 (예: 벌어들인 수입을 오랫동안 내 생활에 쓰지 못했다.)" ' +
+        'aria-label="수정할 문장이나 지시">' +
+      '<button class="btn mini" data-act="save-sent" data-key="' + k + '">저장</button>' +
+      '<span class="sbadge"' + (saved ? '' : ' hidden') + ' data-sbadge="' + k + '">✓ 저장됨</span>' +
+    '</div>';
 }
 function stateLine(it, k){
   var st = stOf(k);
   if (!st.status) return '';
-  var skipMemo = (it.type === 'q' && it.free);
-  return '<div class="decided">' + chipFor(it, st) +
+  var skipSent = (it.type === 'q' && it.free);
+  return '<div class="decided">' + chipFor(it, st) + sentChip(st) +
     '<button class="linkbtn" data-act="reset" data-key="' + k + '">다시 정하기</button></div>' +
-    (skipMemo ? '' : memoBox(k));
+    (skipSent ? '' : sentBox(k));
 }
 function actsBlock(it, k, okLabel, keepLabel){
   var st = stOf(k);
   if (st.status) return stateLine(it, k);
-  if (editing[k]){
-    var val = st.text || proposalText(it);
-    return '<textarea data-editor="' + k + '" spellcheck="false">' + esc(val) + '</textarea>' +
-      '<div class="acts"><button class="btn primary" data-act="save-custom" data-key="' + k + '">수정본 저장</button>' +
-      '<button class="btn ghost" data-act="cancel-edit" data-key="' + k + '">닫기</button></div>';
-  }
   return '<div class="acts">' +
     '<button class="btn primary" data-act="approve" data-key="' + k + '">' + okLabel + '</button>' +
     '<button class="btn" data-act="keep" data-key="' + k + '">' + keepLabel + '</button>' +
-    '<button class="btn ghost" data-act="edit" data-key="' + k + '">직접 수정</button>' +
-    '</div>' + memoBox(k);
+    '</div>' + sentBox(k);
 }
 
 function paraCard(k){
@@ -853,7 +924,7 @@ function qCard(k){
     '<p class="why">' + esc(it.detail) + '</p>' +
     '<div class="opts">' + opts + '</div>' +
     free +
-    (st.status ? stateLine(it, k) : (it.free ? '' : memoBox(k))) +
+    (st.status ? stateLine(it, k) : (it.free ? '' : sentBox(k))) +
   '</div>';
 }
 
@@ -865,6 +936,24 @@ function cardHtml(k){
   return qCard(k);
 }
 function wrap(k){ return '<div class="cwrap" data-card="' + k + '">' + cardHtml(k) + '</div>'; }
+
+/* 검토 카드가 없는 문단 — [수정 문장 남기기] 토글 + 한 줄 + [저장] */
+function pnBlock(n){
+  var pn = pnGet(n);
+  var saved = !!(pn && pn.sentence);
+  var open = !!(pnOpen[n] || saved);
+  return '<div class="pnote' + (saved ? ' saved' : '') + '" data-pnote="' + n + '">' +
+    '<button class="linkbtn pntog" data-act="pn-toggle" data-pn="' + n + '">' +
+      (saved ? '✎ 수정 문장 저장됨 — 고치기' : '+ 수정 문장 남기기') + '</button>' +
+    '<div class="pnrow' + (open ? '' : ' hidden') + '">' +
+      '<input type="text" data-pn-input="' + n + '" value="' + esc(pn ? pn.sentence : '') + '" spellcheck="false" ' +
+        'placeholder="이 문단에서 고치고 싶은 문장 한 줄 (예: 벌어들인 수입을 오랫동안 내 생활에 쓰지 못했다.)" ' +
+        'aria-label="수정할 문장이나 지시">' +
+      '<button class="btn mini" data-act="pn-save" data-pn="' + n + '">저장</button>' +
+      '<span class="sbadge"' + (saved ? '' : ' hidden') + ' data-pnb="' + n + '">✓ 저장됨</span>' +
+    '</div>' +
+  '</div>';
+}
 
 function itemSort(k){
   var it = ITEMS[k];
@@ -906,7 +995,7 @@ function renderDoc(){
       '<span class="ln">' + p.n + '</span>' +
       '<div class="phead"><span class="pk">' + (KINDNAME[p.s] || p.s) + '</span>' + pb + '</div>' +
       '<' + tag + ' class="' + cls + '">' + seg(p.x || '', marks, ul) + '</' + tag + '>' +
-      (keys.length ? '<div class="cards">' + keys.map(wrap).join('') + '</div>' : '') +
+      (keys.length ? '<div class="cards">' + keys.map(wrap).join('') + '</div>' : pnBlock(p.n)) +
     '</section>';
   });
   $('docBody').innerHTML = html;
@@ -947,6 +1036,8 @@ function counts(){
   });
   return { done: done, total: TOTAL, byType: byType, totType: totType };
 }
+function nSent(){ return KEYS.filter(function(k){ return !!stOf(k).edit_sentence; }).length; }
+function pnCount(){ return Object.keys(PNOTES).filter(function(n){ return PNOTES[n] && PNOTES[n].sentence; }).length; }
 function paraCounts(){
   var r = { review:0, todo:0, done:0 };
   PARAS.forEach(function(p){
@@ -972,6 +1063,8 @@ function renderSide(){
   $('fTodo').textContent = pc.todo;
   $('fDone').textContent = pc.done;
   $('qCount').textContent = qDone + '/' + (DATA.questions || []).length;
+  $('rSent').textContent = nSent();
+  $('rPn').textContent = pnCount();
 
   $('qlist').innerHTML = (DATA.questions || []).map(function(k){
     var it = ITEMS[k], ok = isDone(k);
@@ -989,7 +1082,8 @@ function updateProgress(){
   $('footTxt').innerHTML = '완료 ' + c.done + ' / ' + c.total +
     ' <small>문단 ' + c.byType.para + '/' + c.totType.para +
     ' · 뼈·구조 ' + (c.byType.bone + c.byType.struct) + '/' + (c.totType.bone + c.totType.struct) +
-    ' · 질문 ' + c.byType.q + '/' + c.totType.q + '</small>';
+    ' · 질문 ' + c.byType.q + '/' + c.totType.q +
+    ' · 수정 문장 ' + nSent() + '</small>';
   renderSide();
 }
 
@@ -1019,6 +1113,41 @@ function jumpTo(n){
   if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
 }
 
+/* ═══════════════════════════════════════════════════════
+   수정할 문장 / 지시 저장 — 한 항목씩 바로 localStorage
+   ═══════════════════════════════════════════════════════ */
+function saveSent(k, inputEl){
+  var v = (inputEl ? inputEl.value : '').trim();
+  if (!v){ toast('수정할 문장이나 지시를 적어 주세요'); if (inputEl) inputEl.focus(); return; }
+  var cur = stOf(k);
+  var upd = { edit_sentence: v, note: v, sent_at: nowStamp() };
+  if (!cur.status) upd.status = 'edit_saved';
+  save(k, upd);
+  renderCard(k);
+  updateProgress();
+  applyFilter();
+  var again = document.querySelector('[data-card="' + k + '"] [data-sent="' + k + '"]');
+  if (again && again.offsetParent){ try{ again.focus({ preventScroll:true }); }catch(e){ try{ again.focus(); }catch(e2){} } }
+  toast('저장했습니다 · ' + (whereOf(k) || k) + ' — "' + (v.length > 24 ? v.slice(0, 24) + '…' : v) + '"');
+}
+function savePn(n, inputEl){
+  var v = (inputEl ? inputEl.value : '').trim();
+  if (!v){ toast('수정할 문장이나 지시를 적어 주세요'); if (inputEl) inputEl.focus(); return; }
+  if (inputEl) inputEl.value = v;
+  PNOTES[String(n)] = { sentence: v, at: nowStamp() };
+  lsSet('pn_' + n, JSON.stringify(PNOTES[String(n)]));
+  var host = document.querySelector('[data-pnote="' + n + '"]');
+  if (host){
+    host.classList.add('saved');
+    var tog = host.querySelector('.pntog'); if (tog) tog.textContent = '✎ 수정 문장 저장됨 — 고치기';
+    var row = host.querySelector('.pnrow'); if (row) row.classList.remove('hidden');
+    var b = host.querySelector('[data-pnb="' + n + '"]'); if (b) b.classList.remove('hidden');
+  }
+  pnOpen[n] = true;
+  updateProgress();
+  toast('저장했습니다 · n=' + n);
+}
+
 /* ══════════════════════════════════════════════════════════
    클릭 · 입력
    ══════════════════════════════════════════════════════════ */
@@ -1039,28 +1168,40 @@ document.addEventListener('click', function(ev){
 
   var btn = t.closest('[data-act]');
   if (!btn) return;
-  var k = btn.getAttribute('data-key'), act = btn.getAttribute('data-act');
+  var act = btn.getAttribute('data-act');
+
+  /* 검토 카드가 없는 문단의 한 문장 */
+  if (act === 'pn-toggle'){
+    var pn = btn.getAttribute('data-pn');
+    var host = btn.closest('.pnote');
+    var row = host ? host.querySelector('.pnrow') : null;
+    if (row){
+      row.classList.toggle('hidden');
+      pnOpen[pn] = !row.classList.contains('hidden');
+      if (pnOpen[pn]){ var pin = row.querySelector('input'); if (pin) pin.focus(); }
+    }
+    return;
+  }
+  if (act === 'pn-save'){
+    var prow = btn.closest('.pnrow');
+    savePn(btn.getAttribute('data-pn'), prow ? prow.querySelector('input') : null);
+    return;
+  }
+
+  var k = btn.getAttribute('data-key');
   var it = ITEMS[k];
   if (!it) return;
 
   if (act === 'approve'){
     save(k, { status:'approved', text: proposalText(it) });
-    delete editing[k];
   } else if (act === 'keep'){
     save(k, { status:'keep', text:'' });
-    delete editing[k];
-  } else if (act === 'edit'){
-    editing[k] = true; renderCard(k); return;
-  } else if (act === 'cancel-edit'){
-    delete editing[k]; renderCard(k); return;
-  } else if (act === 'save-custom'){
-    var card = btn.closest('.card');
-    var box = card ? card.querySelector('[data-editor]') : null;
-    var val = box ? box.value : ((store[k] && store[k].text) || '');
-    save(k, { status:'custom', text: val });
-    delete editing[k];
+  } else if (act === 'save-sent'){
+    var srow = btn.closest('.sentrow');
+    saveSent(k, srow ? srow.querySelector('input') : null);
+    return;
   } else if (act === 'reset'){
-    clearState(k); delete editing[k];
+    clearState(k);
   } else if (act === 'opt'){
     var i = parseInt(btn.getAttribute('data-i'), 10);
     var o = (it.opts || [])[i];
@@ -1078,44 +1219,39 @@ document.addEventListener('click', function(ev){
   applyFilter();
 });
 
-document.addEventListener('input', function(ev){
-  var m = ev.target.closest('[data-memo]');
-  if (!m) return;
-  save(m.getAttribute('data-memo'), { note: m.value });
-});
-document.addEventListener('change', function(ev){
-  var m = ev.target.closest('[data-memo]');
-  if (!m) return;
-  save(m.getAttribute('data-memo'), { note: m.value });
+/* 엔터로도 바로 저장 */
+document.addEventListener('keydown', function(ev){
+  if (ev.key !== 'Enter' || ev.isComposing) return;
+  var el = ev.target;
+  if (!el || !el.getAttribute) return;
+  var sk = el.getAttribute('data-sent');
+  if (sk){ ev.preventDefault(); saveSent(sk, el); return; }
+  var pn = el.getAttribute('data-pn-input');
+  if (pn){ ev.preventDefault(); savePn(pn, el); return; }
 });
 
 /* ══════════════════════════════════════════════════════════
    결과 만들기 — 복사 / 소통창 제출
    ══════════════════════════════════════════════════════════ */
 function decisionRows(){
-  var decided = [], kept = [], custom = [], todo = [];
+  var decided = [], kept = [], custom = [], sent = [], todo = [];
   KEYS.forEach(function(k){
     var it = ITEMS[k], st = stOf(k);
     if (!st.status){ todo.push(k); return; }
     if (it.type === 'q'){ decided.push(k); return; }
     if (st.status === 'keep'){ kept.push(k); return; }
     if (st.status === 'custom'){ custom.push(k); return; }
+    if (st.status === 'edit_saved' || st.status === 'custom_note'){ sent.push(k); return; }
     decided.push(k);
   });
-  return { decided: decided, kept: kept, custom: custom, todo: todo };
+  return { decided: decided, kept: kept, custom: custom, sent: sent, todo: todo };
 }
 
 function buildReport(){
   var c = counts();
   var rows = decisionRows();
   var L = [];
-  var where = function(k){
-    var it = ITEMS[k];
-    if (it.type === 'para') return 'n=' + it.n;
-    if (it.type === 'bone') return 'n=' + it.anchor + (it.pos === 'before' ? ' 앞' : (it.pos === 'after' ? ' 뒤' : ' 안'));
-    if (it.type === 'struct') return 'n=' + it.anchor;
-    return 'n=' + it.n;
-  };
+  var where = whereOf;
   var what = function(k){
     var it = ITEMS[k];
     if (it.type === 'para') return (it.group === 'A' ? 'A군 · 즉시 고칠' : 'B군 · 다듬기') + ' ' + (it.labels || []).join(' ');
@@ -1139,17 +1275,39 @@ function buildReport(){
   var secNo = 0;
   var sec = function(t){ return '### ' + (++secNo) + ') ' + t; };
 
+  /* 수정할 문장 / 지시 — 맨 먼저 */
+  var sentKeys = KEYS.filter(function(k){ return sentOf(k); });
+  if (sentKeys.length){
+    L.push(sec('수정할 문장 · 지시 ' + sentKeys.length + '건'));
+    L.push('');
+    L.push('> 아래 문장은 추천안과 함께(또는 대신) 그대로 반영해 주세요. 원문 유지·건너뜀 카드에 붙은 문장도 반영 대상입니다.');
+    L.push('');
+    sentKeys.forEach(function(k){
+      var st = stOf(k);
+      var dec = st.status === 'approved' ? '추천안 확정 + 문장'
+        : st.status === 'keep' ? '원문 유지 + 문장'
+        : st.status === 'answered' ? '답변 + 문장'
+        : st.status === 'custom' ? '직접 수정 + 문장'
+        : '문장만 저장';
+      L.push('- **' + where(k) + '** · ' + esc(what(k)).replace(/\|/g,'\\|') + ' (' + dec + ') — "' +
+        esc(sentOf(k).replace(/\n/g,' ')) + '"');
+    });
+    L.push('');
+  }
+
   /* 문단 확정 */
   var paraDone = rows.decided.filter(function(k){ return ITEMS[k].type === 'para'; });
   if (paraDone.length){
     var sum = paraDone.reduce(function(s,k){ return s + (ITEMS[k].delta || 0); }, 0);
     L.push(sec('문단 수정 — 추천안 확정 ' + paraDone.length + '건 (' + (sum >= 0 ? '+' : '') + sum + '자)'));
     L.push('');
-    L.push('| 카드 | 위치 | 결정 | 증감 |');
-    L.push('|---|---|---|---|');
+    L.push('| 카드 | 위치 | 결정 | 증감 | 수정 문장 / 지시 |');
+    L.push('|---|---|---|---|---|');
     paraDone.forEach(function(k){
       var it = ITEMS[k];
-      L.push('| ' + (it.labels || []).join(' ') + ' | ' + where(k) + ' | 추천안 확정 | ' + fmtDelta(it.delta) + ' |');
+      var s = sentOf(k);
+      L.push('| ' + (it.labels || []).join(' ') + ' | ' + where(k) + ' | 추천안 확정 | ' + fmtDelta(it.delta) + ' | ' +
+        (s ? esc(s.replace(/\n/g,' ')).replace(/\|/g,'\\|') : '—') + ' |');
     });
     L.push('');
   } else {
@@ -1162,12 +1320,14 @@ function buildReport(){
   if (boneDone.length){
     L.push(sec('뼈·구조 적용 ' + boneDone.length + '건'));
     L.push('');
-    L.push('| 위치 | 종류 | 결정 | 증감 |');
-    L.push('|---|---|---|---|');
+    L.push('| 위치 | 종류 | 결정 | 증감 | 수정 문장 / 지시 |');
+    L.push('|---|---|---|---|---|');
     boneDone.forEach(function(k){
       var it = ITEMS[k];
+      var s = sentOf(k);
       L.push('| ' + where(k) + ' | ' + esc(what(k)).replace(/\|/g,'\\|') + ' | 적용 | ' +
-        (it.type === 'bone' ? '+' + it.delta + '자' : (it.pos === 'split' ? '0자' : '제목 1줄')) + ' |');
+        (it.type === 'bone' ? '+' + it.delta + '자' : (it.pos === 'split' ? '0자' : '제목 1줄')) + ' | ' +
+        (s ? esc(s.replace(/\n/g,' ')).replace(/\|/g,'\\|') : '—') + ' |');
     });
     L.push('');
   } else {
@@ -1180,7 +1340,8 @@ function buildReport(){
   L.push('');
   if (rows.kept.length){
     rows.kept.forEach(function(k){
-      L.push('- ' + where(k) + ' — ' + esc(what(k)));
+      var s = sentOf(k);
+      L.push('- ' + where(k) + ' — ' + esc(what(k)) + (s ? ' · 수정 문장: "' + esc(s.replace(/\n/g,' ')) + '"' : ''));
     });
   } else {
     L.push('- 없음');
@@ -1212,19 +1373,34 @@ function buildReport(){
       L.push('- [ ] **Q' + it.no + ' (n=' + it.n + ')** ' + esc(it.title) + ' — **미답**');
       return;
     }
-    var line = '- [x] **Q' + it.no + ' (n=' + it.n + ')** ' + esc(it.title) + ' → **' + esc(st.choice || '답변') + '**';
+    var line = '- [x] **Q' + it.no + ' (n=' + it.n + ')** ' + esc(it.title) + ' → **' +
+      esc(st.choice || (st.status === 'edit_saved' ? '수정 문장 저장' : '답변')) + '**';
     if (st.text) line += ' — "' + esc(String(st.text).replace(/\n/g,' ')) + '"';
     L.push(line);
   });
   L.push('');
 
   /* 메모 */
-  var notes = KEYS.filter(function(k){ return stOf(k).note && !(ITEMS[k].type === 'q' && ITEMS[k].free); });
+  var notes = KEYS.filter(function(k){ return stOf(k).note && !stOf(k).edit_sentence && !(ITEMS[k].type === 'q' && ITEMS[k].free); });
   if (notes.length){
     L.push(sec('함께 남긴 메모'));
     L.push('');
     notes.forEach(function(k){
       L.push('- ' + where(k) + ' — ' + esc(stOf(k).note));
+    });
+    L.push('');
+  }
+
+  /* 문단에 남긴 수정 문장 (검토 카드 없는 문단) */
+  var pnKeys = Object.keys(PNOTES).filter(function(n){ return PNOTES[n] && PNOTES[n].sentence; })
+    .sort(function(a,b){ return (+a) - (+b); });
+  if (pnKeys.length){
+    L.push(sec('문단에 남긴 수정 문장 ' + pnKeys.length + '건'));
+    L.push('');
+    L.push('> 검토 카드가 없던 문단에 직접 남기신 문장입니다. 추천안과 별개로 그 자리에 반영해 주세요.');
+    L.push('');
+    pnKeys.forEach(function(n){
+      L.push('- n=' + n + ' — "' + esc(String(PNOTES[n].sentence).replace(/\n/g,' ')) + '"');
     });
     L.push('');
   }
@@ -1249,7 +1425,7 @@ function buildReport(){
     device: 'PC',
     counts: { done: c.done, total: c.total, para: c.byType.para + '/' + c.totType.para,
       bone: (c.byType.bone + c.byType.struct) + '/' + (c.totType.bone + c.totType.struct),
-      q: c.byType.q + '/' + c.totType.q },
+      q: c.byType.q + '/' + c.totType.q, edit_sentence: sentKeys.length, para_notes: pnKeys.length },
     decisions: {}
   };
   KEYS.forEach(function(k){
@@ -1259,8 +1435,13 @@ function buildReport(){
     if (it.type === 'para') o.delta = it.delta;
     if (it.type === 'q'){ o.no = it.no; o.choice = st.choice || ''; }
     if (st.text) o.text = st.text;
-    if (st.note) o.note = st.note;
+    if (st.note && st.note !== st.edit_sentence) o.note = st.note;
+    if (st.edit_sentence) o.edit_sentence = st.edit_sentence;
     payload.decisions[k] = o;
+  });
+  payload.para_notes = {};
+  pnKeys.forEach(function(n){
+    payload.para_notes[n] = { sentence: PNOTES[n].sentence, at: PNOTES[n].at || '' };
   });
   L.push('### 기계 판독용');
   L.push('');
@@ -1288,9 +1469,12 @@ function openSheet(mode, html, buttons){
 }
 function closeSheet(){ $('sheet').classList.add('hidden'); }
 
+function hasAny(rep){
+  return rep.counts.done > 0 || Object.keys(rep.payload.para_notes || {}).length > 0;
+}
 function showSubmitPreview(){
   var rep = buildReport();
-  if (rep.counts.done === 0){ toast('아직 확정한 카드가 없습니다'); return; }
+  if (!hasAny(rep)){ toast('아직 확정하거나 저장한 내용이 없습니다'); return; }
   var html =
     '<p class="note">아래 내용이 <b>소통창 Issue #1</b>에 <b>' + TEAM_TAG.replace(/</g,'&lt;') + '</b> 말머리로 댓글로 올라갑니다. ' +
     '1번(무삥)이 이 댓글을 보고 반영합니다. 올리기 전에 한 번만 더 확인해 주세요.</p>' +
@@ -1304,7 +1488,7 @@ function showSubmitPreview(){
 
 async function sendToIssue(){
   var rep = buildReport();
-  if (rep.counts.done === 0){ toast('아직 확정한 카드가 없습니다'); return; }
+  if (!hasAny(rep)){ toast('아직 확정하거나 저장한 내용이 없습니다'); return; }
   var repo = repoForIssues();
   if (!cfgToken()){ openGate(''); return; }
   $('shFoot').innerHTML = '<button class="btn" data-sh="close">닫기</button><span style="align-self:center;font-size:13px;color:var(--ink-3)">올리는 중…</span>';
@@ -1433,7 +1617,7 @@ $('btn-token').addEventListener('click', function(){ openGate(''); });
 $('btn-submit').addEventListener('click', showSubmitPreview);
 $('btn-copy').addEventListener('click', function(){
   var rep = buildReport();
-  if (rep.counts.done === 0){ toast('아직 확정한 카드가 없습니다'); return; }
+  if (!hasAny(rep)){ toast('아직 확정하거나 저장한 내용이 없습니다'); return; }
   copyText(rep.text, '확정 내역을 복사했습니다 — 채팅에 붙여넣으세요');
 });
 $('shClose').addEventListener('click', closeSheet);
