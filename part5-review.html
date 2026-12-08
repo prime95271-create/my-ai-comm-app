@@ -411,8 +411,7 @@ textarea:focus,.btn:focus-visible,.opt:focus-visible,.tbtn:focus-visible{outline
         <div class="row"><span>문단 카드</span><b id="rPara">0/0</b></div>
         <div class="row"><span>뼈·구조</span><b id="rBone">0/0</b></div>
         <div class="row"><span>확인 질문</span><b id="rQ">0/0</b></div>
-        <div class="row"><span>문단 수정 합계</span><b id="rSum">0자</b></div>
-        <div class="row"><span>뼈 수정 합계</span><b id="rBoneSum">0자</b></div>
+        <div class="row"><span>뼈 늘어나는 글자</span><b id="rBoneSum">0자</b></div>
       </div>
       <div class="rows" style="margin-top:8px; border-top:1px dashed var(--line); padding-top:8px">
         <div class="row"><span>수정 문장 · 카드</span><b id="rSent">0</b></div>
@@ -1061,7 +1060,6 @@ function renderSide(){
   $('rQ').textContent = c.byType.q + '/' + c.totType.q;
   var ST = DATA.stats || {A:0, B:0, bone:0};
   var sgn = function(v){ v = Number(v)||0; return (v>0?'+':v<0?'\u2212':'') + Math.abs(v).toLocaleString('ko-KR') + '자'; };
-  if ($('rSum')) $('rSum').textContent = sgn((ST.A||0) + (ST.B||0));
   if ($('rBoneSum')) $('rBoneSum').textContent = sgn(ST.bone);
   $('fAll').textContent = PARAS.length;
   $('fRev').textContent = pc.review;
