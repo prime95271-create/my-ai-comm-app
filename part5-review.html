@@ -1109,11 +1109,6 @@ function buildReport(){
   var c = counts();
   var rows = decisionRows();
   var L = [];
-  var label = function(k){
-    var it = ITEMS[k];
-    if (it.type === 'para') return (it.group === 'A' ? 'A' : 'B') + '-' + String(it.labels || ['']).replace(/[^\d-]/g,'') ;
-    return it.type;
-  };
   var where = function(k){
     var it = ITEMS[k];
     if (it.type === 'para') return 'n=' + it.n;
