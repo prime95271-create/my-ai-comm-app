@@ -113,19 +113,19 @@ html[data-theme="dark"] #top{box-shadow:0 1px 0 #000}
 .pg{height:6px;border-radius:3px;background:var(--paper-3);overflow:hidden;margin:10px 0 11px}
 .pg i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--amber));transition:width .25s}
 .rows{display:flex; flex-direction:column; gap:5px}
-.row{display:flex; justify-content:space-between; font-size:12.5px; color:var(--ink-2); gap:10px}
+.row{display:flex; justify-content:space-between; font-size:13.5px; color:var(--ink-2); gap:10px}
 .row b{color:var(--ink); font-family:var(--mono); font-weight:600; font-size:12.5px}
 .filters{display:grid; grid-template-columns:1fr 1fr; gap:6px}
 .filters button{
-  border:1px solid var(--line-2); background:var(--paper-2); border-radius:8px; padding:8px 6px;
-  font-size:12px; font-weight:700; color:var(--ink-2); cursor:pointer;
+  border:1px solid var(--line-2); background:var(--paper-2); border-radius:8px; padding:9px 6px;
+  font-size:12.5px; font-weight:700; color:var(--ink-2); cursor:pointer;
 }
 .filters button.on{background:var(--ink); color:var(--paper); border-color:var(--ink)}
 .filters button b{font-family:var(--mono); font-weight:700; opacity:.8; font-size:11px}
 .chaps{display:flex; flex-direction:column; gap:2px}
 .chaps button{
   display:flex; gap:8px; align-items:baseline; width:100%; text-align:left; background:none; border:0;
-  padding:6px 4px; border-radius:6px; cursor:pointer; font-size:12.5px; color:var(--ink-2); line-height:1.4;
+  padding:7px 4px; border-radius:6px; cursor:pointer; font-size:13px; color:var(--ink-2); line-height:1.4;
 }
 .chaps button:hover{background:var(--paper-2)}
 .chaps button.on{color:var(--accent); font-weight:700}
@@ -140,22 +140,22 @@ html[data-theme="dark"] #top{box-shadow:0 1px 0 #000}
 .qlist .dot{width:7px;height:7px;border-radius:50%;background:var(--line-2);flex:0 0 auto}
 .qlist button.ok .dot{background:var(--ok)}
 .qlist .no{font-family:var(--mono); font-size:10px; color:var(--ink-3); flex:0 0 20px; font-weight:700}
-.qlist .t{font-size:11.5px; color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.qlist .t{font-size:12.5px; color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .qlist button.ok .t{color:var(--ink)}
-.legend{font-size:11.5px; line-height:1.85; color:var(--ink-3)}
+.legend{font-size:12.5px; line-height:1.9; color:var(--ink-3)}
 .legend mark{background:var(--hi); border-bottom:1.5px solid var(--hi-line); border-radius:2px; padding:0 1px; color:var(--ink)}
 .legend ins{background:var(--blue-soft); border-bottom:1px solid var(--blue); text-decoration:none; border-radius:2px; padding:0 1px}
 .legend u{text-decoration:underline; text-decoration-color:var(--ink-3); text-underline-offset:3px; text-decoration-thickness:1px}
 
 /* ── 본문 ─────────────────────────────── */
-#doc{max-width:900px; min-width:0}
+#doc{max-width:940px; min-width:0; margin:0 auto}
 .intro{background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:16px 20px; margin-bottom:18px}
-.intro h2{margin:0 0 8px; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); font-weight:800}
-.intro p{margin:0 0 8px; font-size:14px; line-height:1.8; color:var(--ink-2)}
+.intro h2{margin:0 0 8px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); font-weight:800}
+.intro p{margin:0 0 8px; font-size:15.5px; line-height:1.8; color:var(--ink-2)}
 .intro p:last-child{margin-bottom:0}
 .intro p b{color:var(--ink)}
 .intro code{font-family:var(--mono); font-size:12px; background:var(--paper-2); border:1px solid var(--line); padding:1px 5px; border-radius:4px; color:var(--ink-2)}
-.intro .sum{font-size:14.5px; line-height:1.85; color:var(--ink)}
+.intro .sum{font-size:16px; line-height:1.85; color:var(--ink)}
 .intro .sum b{color:var(--accent)}
 .para{position:relative; background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:20px 24px 20px 58px; margin-bottom:14px}
 .para .ln{
@@ -199,7 +199,7 @@ u.protect{text-decoration:underline; text-decoration-color:var(--ink-3); text-de
 .delta{margin-left:auto; font-family:var(--mono); font-size:12px; font-weight:700; color:var(--accent)}
 .cardtitle{margin:0 0 7px; font-size:calc(var(--fs) * .78); font-weight:800; line-height:1.5; letter-spacing:-.01em; color:var(--ink)}
 .ask{margin:0 0 8px; font-family:var(--serif); font-size:calc(var(--fs) * .84); line-height:1.75; font-weight:700; color:var(--ink)}
-.why{margin:0 0 10px; font-size:max(13px, calc(var(--fs) * .62)); line-height:1.75; color:var(--ink-2)}
+.why{margin:0 0 10px; font-size:max(14px, calc(var(--fs) * .66)); line-height:1.75; color:var(--ink-2)}
 .why b{color:var(--ink); font-weight:700}
 .why.subtle{color:var(--ink-3); margin-bottom:0}
 .prophead{display:flex; align-items:baseline; gap:7px; margin:6px 0 6px; font-size:11px; font-weight:800; letter-spacing:.06em; color:var(--accent)}
@@ -211,7 +211,7 @@ u.protect{text-decoration:underline; text-decoration-color:var(--ink-3); text-de
   border-left:3px solid var(--line-2); padding-left:14px; overflow-wrap:anywhere; color:var(--ink);
 }
 ins{background:var(--blue-soft); color:var(--ink); border-bottom:1px solid var(--blue); border-radius:2px; padding:0 1px; text-decoration:none; font-weight:600}
-.diffs{margin-top:10px; display:flex; flex-direction:column; gap:4px; font-size:max(12.5px, calc(var(--fs) * .6)); line-height:1.65; color:var(--ink-2)}
+.diffs{margin-top:10px; display:flex; flex-direction:column; gap:4px; font-size:max(13px, calc(var(--fs) * .62)); line-height:1.65; color:var(--ink-2)}
 .diffs s{text-decoration-color:var(--accent); text-decoration-thickness:1px}
 .diffs b{color:var(--blue); font-weight:700}
 .bone-ins{display:flex; flex-direction:column; gap:8px; margin:8px 0 0}
@@ -223,7 +223,7 @@ h4.prev{margin:8px 0; padding:8px 12px; font-family:var(--serif); font-size:calc
 .splitbar::before,.splitbar::after{content:''; height:1px; background:var(--ok); flex:1; opacity:.35}
 .acts{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; align-items:center}
 .btn{
-  font-size:max(13.5px, calc(var(--fs) * .66)); font-weight:700; padding:10px 16px; min-height:42px;
+  font-size:max(14.5px, calc(var(--fs) * .66)); font-weight:700; padding:10px 16px; min-height:44px;
   border-radius:9px; border:1px solid var(--line-2); background:var(--paper); cursor:pointer; color:var(--ink);
 }
 .btn:hover{background:var(--paper-3)}
@@ -246,11 +246,11 @@ textarea:focus,.btn:focus-visible,.opt:focus-visible,.tbtn:focus-visible{outline
 .opt{
   display:flex; gap:11px; width:100%; min-height:48px; text-align:left; cursor:pointer;
   padding:11px 13px; border:1px solid var(--line-2); border-radius:10px; background:var(--paper);
-  font-size:max(13px, calc(var(--fs) * .66)); line-height:1.6; color:var(--ink);
+  font-size:max(14px, calc(var(--fs) * .68)); line-height:1.6; color:var(--ink);
 }
 .opt:hover{background:var(--paper-3)}
 .opt .k{flex:0 0 20px; height:20px; margin-top:1px; border-radius:50%; border:1.5px solid var(--line-2); font-family:var(--mono); font-size:10.5px; font-weight:800; color:var(--ink-3); display:grid; place-items:center}
-.opt small{display:block; margin-top:3px; font-size:max(12px, calc(var(--fs) * .58)); line-height:1.6; color:var(--ink-2); font-weight:400}
+.opt small{display:block; margin-top:3px; font-size:max(13px, calc(var(--fs) * .6)); line-height:1.6; color:var(--ink-2); font-weight:400}
 .opt.sel{border-color:var(--ok); background:var(--ok-soft)}
 .opt.sel .k{background:var(--ok); border-color:var(--ok); color:#fff}
 .empty{margin:30px 0; text-align:center; font-size:14px; color:var(--ink-3)}
@@ -262,7 +262,7 @@ textarea:focus,.btn:focus-visible,.opt:focus-visible,.tbtn:focus-visible{outline
 }
 .footin{max-width:1460px; margin:0 auto; display:flex; align-items:center; gap:14px}
 .fprog{min-width:0}
-.fprog .t{font-size:13px; font-weight:800; letter-spacing:-.01em}
+.fprog .t{font-size:13.5px; font-weight:800; letter-spacing:-.01em}
 .fprog .t small{margin-left:8px; font-size:11.5px; font-weight:600; color:var(--ink-3)}
 .fprog .pg{margin:6px 0 0; width:210px; height:5px}
 .fbtns{margin-left:auto; display:flex; gap:9px; flex-wrap:wrap}
@@ -278,11 +278,11 @@ textarea:focus,.btn:focus-visible,.opt:focus-visible,.tbtn:focus-visible{outline
 .sheet .bd{padding:16px 20px; overflow:auto}
 .sheet .ft{padding:12px 20px 16px; border-top:1px solid var(--line); display:flex; gap:9px; justify-content:flex-end; flex-wrap:wrap}
 .sheet pre{
-  margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font-family:var(--mono); font-size:12px; line-height:1.7;
+  margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font-family:var(--mono); font-size:12.8px; line-height:1.75;
   background:var(--paper-2); border:1px solid var(--line); border-radius:9px; padding:14px; color:var(--ink-2);
   max-height:44vh; overflow:auto;
 }
-.sheet .note{font-size:13px; line-height:1.7; color:var(--ink-2); margin:0 0 10px}
+.sheet .note{font-size:14px; line-height:1.75; color:var(--ink-2); margin:0 0 10px}
 .sheet .note b{color:var(--ink)}
 .sheet .ok{background:var(--ok-soft); color:var(--ok); border-radius:9px; padding:11px 13px; font-size:13.5px; font-weight:700; margin:0 0 12px}
 
