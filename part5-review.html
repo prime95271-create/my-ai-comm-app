@@ -1120,7 +1120,7 @@ function buildReport(){
     var it = ITEMS[k];
     if (it.type === 'para') return (it.group === 'A' ? 'A군 · 즉시 고칠' : 'B군 · 다듬기') + ' ' + (it.labels || []).join(' ');
     if (it.type === 'bone') return '뼈 · ' + it.title;
-    if (it.type === 'struct') return (it.pos === 'split' ? '문단 분리' : 'h3 복원') + ' · ' + it.title;
+    if (it.type === 'struct') return (it.pos === 'split' ? '문단 분리 · ' : '') + it.title;
     return '질문 ' + it.no + ' · ' + it.title;
   };
 
@@ -1136,12 +1136,14 @@ function buildReport(){
   L.push('');
   L.push('> 아래대로 `v14.docx`에 반영해 주세요. **원문 유지·건너뜀은 손대지 말아 주세요.** 원고(`book.json`·docx)는 이 페이지에서 고치지 않았습니다.');
   L.push('');
+  var secNo = 0;
+  var sec = function(t){ return '### ' + (++secNo) + ') ' + t; };
 
   /* 문단 확정 */
   var paraDone = rows.decided.filter(function(k){ return ITEMS[k].type === 'para'; });
   if (paraDone.length){
     var sum = paraDone.reduce(function(s,k){ return s + (ITEMS[k].delta || 0); }, 0);
-    L.push('### 1) 문단 수정 — 추천안 확정 ' + paraDone.length + '건 (' + (sum >= 0 ? '+' : '') + sum + '자)');
+    L.push(sec('문단 수정 — 추천안 확정 ' + paraDone.length + '건 (' + (sum >= 0 ? '+' : '') + sum + '자)'));
     L.push('');
     L.push('| 카드 | 위치 | 결정 | 증감 |');
     L.push('|---|---|---|---|');
@@ -1151,14 +1153,14 @@ function buildReport(){
     });
     L.push('');
   } else {
-    L.push('### 1) 문단 수정 — 추천안 확정 0건');
+    L.push(sec('문단 수정 — 추천안 확정 0건'));
     L.push('');
   }
 
   /* 뼈·구조 확정 */
   var boneDone = rows.decided.filter(function(k){ return ITEMS[k].type === 'bone' || ITEMS[k].type === 'struct'; });
   if (boneDone.length){
-    L.push('### 2) 뼈·구조 적용 ' + boneDone.length + '건');
+    L.push(sec('뼈·구조 적용 ' + boneDone.length + '건'));
     L.push('');
     L.push('| 위치 | 종류 | 결정 | 증감 |');
     L.push('|---|---|---|---|');
@@ -1169,12 +1171,12 @@ function buildReport(){
     });
     L.push('');
   } else {
-    L.push('### 2) 뼈·구조 적용 0건');
+    L.push(sec('뼈·구조 적용 0건'));
     L.push('');
   }
 
   /* 원문 유지 */
-  L.push('### 3) 원문 유지 · 건너뜀 ' + rows.kept.length + '건');
+  L.push(sec('원문 유지 · 건너뜀 ' + rows.kept.length + '건'));
   L.push('');
   if (rows.kept.length){
     rows.kept.forEach(function(k){
@@ -1186,7 +1188,7 @@ function buildReport(){
   L.push('');
 
   /* 직접 수정 */
-  L.push('### 4) 직접 수정 ' + rows.custom.length + '건');
+  L.push(sec('직접 수정 ' + rows.custom.length + '건'));
   L.push('');
   if (rows.custom.length){
     rows.custom.forEach(function(k){
@@ -1202,7 +1204,7 @@ function buildReport(){
   }
 
   /* 질문 */
-  L.push('### 5) 확인 질문 답변 ' + c.byType.q + ' / 13');
+  L.push(sec('확인 질문 답변 ' + c.byType.q + ' / 13'));
   L.push('');
   (DATA.questions || []).forEach(function(k){
     var it = ITEMS[k], st = stOf(k);
@@ -1219,7 +1221,7 @@ function buildReport(){
   /* 메모 */
   var notes = KEYS.filter(function(k){ return stOf(k).note && !(ITEMS[k].type === 'q' && ITEMS[k].free); });
   if (notes.length){
-    L.push('### 6) 함께 남긴 메모');
+    L.push(sec('함께 남긴 메모'));
     L.push('');
     notes.forEach(function(k){
       L.push('- ' + where(k) + ' — ' + esc(stOf(k).note));
@@ -1229,7 +1231,7 @@ function buildReport(){
 
   /* 미정 */
   if (rows.todo.length){
-    L.push('### 7) 아직 정하지 않은 카드 ' + rows.todo.length + '개');
+    L.push(sec('아직 정하지 않은 카드 ' + rows.todo.length + '개'));
     L.push('');
     L.push('| 위치 | 카드 |');
     L.push('|---|---|');
