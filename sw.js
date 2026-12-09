@@ -2,7 +2,7 @@
  * 앱 껍데기(HTML/CSS/JS/아이콘)만 캐시합니다.
  * 대화 내용과 토큰은 절대 캐시하거나 저장하지 않습니다.
  */
-var CACHE = "my-ai-comm-shell-v11";
+var CACHE = "my-ai-comm-shell-v12";
 
 var ASSETS = [
   "./",
