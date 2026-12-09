@@ -105,6 +105,7 @@ a{color:var(--accent)}
 }
 .filters button:hover{background:var(--paper-3)}
 .filters button.on{background:var(--ink); color:var(--paper); border-color:var(--ink)}
+.filters button[data-f="done"]{grid-column:span 2}
 .filters button b{font-family:var(--mono); font-weight:700; opacity:.75; font-size:11px; margin-left:2px}
 .chaps{display:flex; flex-direction:column; gap:2px}
 .chaps button{
@@ -309,7 +310,6 @@ footer{margin-top:22px; font-size:11.5px; color:var(--ink-3); text-align:center;
         <button data-f="m">재료 <b>22</b></button>
         <button data-f="todo">미작성 <b>30</b></button>
         <button data-f="done">작성완료 <b>0</b></button>
-        <button data-f="ch:29장">29장 <b>0</b></button>
       </div>
     </section>
 
