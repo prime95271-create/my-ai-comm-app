@@ -333,6 +333,7 @@ footer{margin-top:22px; font-size:11.5px; color:var(--ink-3); text-align:center;
         <button class="btn ghost" id="sideSubmit">Issue #1에 바로 올리기</button>
       </div>
       <p class="side-fine">바로 올리기는 GitHub 토큰이 필요합니다. 토큰은 이 브라우저에만 저장되고 api.github.com 외에는 나가지 않습니다.</p>
+      <button class="btn ghost small" id="btnToken" style="margin-top:8px;width:100%">GitHub 토큰 설정 · 지우기</button>
     </section>
 
     <section class="scard">
@@ -1468,6 +1469,7 @@ $('sidePreview').addEventListener('click', function(){
     ]);
 });
 $('sideSubmit').addEventListener('click', showSubmitPreview);
+$('btnToken').addEventListener('click', function(){ openGate(''); });
 $('btnWipe').addEventListener('click', askWipe);
 
 refresh();
