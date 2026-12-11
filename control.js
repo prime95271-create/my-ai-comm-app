@@ -1,5 +1,5 @@
 /* AI 공동 소통창 · 3D 피클 관제탑
- * Issue #1 을 15초마다 읽어 네 피클의 상태·진행률을 그린다.
+ * Issue #1 을 15초마다 읽어 다섯 피클의 상태·진행률을 그린다.
  * 관제 명령은 [나] [방:N] 댓글로 실제 게시한다.
  * 토큰·저장소는 소통창과 같은 localStorage 키(myaicomm.v1)를 공유한다.
  */
@@ -24,7 +24,11 @@
     countdown: POLL_MS / 1000,
     polling: false,
     tab: "stage",
-    targets: { all: true, "1": true, "2": true, "3": true, "4": true },
+    targets: (function () {
+      var t = { all: true };
+      P.AGENTS.forEach(function (a) { t[a.id] = true; });
+      return t;
+    })(),
     sending: false,
     authFailed: false,
     seenAgentMax: {},
@@ -96,7 +100,8 @@
       { id: 11, created_at: m(19), body: "[1번] [방:2] [방:3] [방:4] 본부장님 지시 확인했습니다. 압축 금지, 장면을 살려 다시 쓰는 원칙으로 통합하겠습니다. 진행률 45%." },
       { id: 12, created_at: m(17), body: "[2번] [방:1] 확인했습니다. 줄이지 않고 풀어쓰는 쪽으로 맞추겠습니다." },
       { id: 13, created_at: m(16), body: "[3번] [방:1] 확인했습니다. 47건과 보류 7건 모두 분량을 늘려 다시 정리하겠습니다." },
-      { id: 14, created_at: m(14), body: "[4번] [방:1] 확인했습니다. 29장 수정안과 함께 32건 다시 맞추겠습니다." }
+      { id: 14, created_at: m(14), body: "[4번] [방:1] 확인했습니다. 29장 수정안과 함께 32건 다시 맞추겠습니다." },
+      { id: 15, created_at: m(12), body: "[5번] [방:1] 확인했습니다. 29장이 열리는 자리를 장면으로 보여줄 아이디어 3안 정리해 올리겠습니다. 진행률 35%." }
     ];
   }
 
@@ -492,10 +497,11 @@
     el.stage.classList.add("alert");
     setTimeout(function () { el.stage.classList.remove("alert"); }, 1400);
     var core = coreCenter();
+    var mid = (cursors.length - 1) / 2;
     cursors.forEach(function (c, i) {
       clearTimeout(c.timer);
       setTimeout(function () {
-        goTo(c, core.x + (i - 1.5) * 34, core.y + (i % 2 ? 26 : -22), 900, function () {
+        goTo(c, core.x + (i - mid) * 34, core.y + (i % 2 ? 26 : -22), 900, function () {
           ripple(c.x, c.y, c.color);
           el.core.classList.remove("pulse"); void el.core.offsetWidth; el.core.classList.add("pulse");
           setTimeout(function () {
@@ -510,11 +516,11 @@
   /* ── 관제 명령 ───────────────────────────────────────────── */
   function selectedTargets() {
     var out = [];
-    ["1", "2", "3", "4"].forEach(function (id) { if (state.targets[id]) out.push(id); });
+    P.AGENTS.forEach(function (a) { if (state.targets[a.id]) out.push(a.id); });
     return out;
   }
 
-  function allSelected() { return selectedTargets().length === 4; }
+  function allSelected() { return selectedTargets().length === P.AGENTS.length; }
 
   function buildCommandBody() {
     var text = (el.input.value || "").trim();
@@ -535,7 +541,7 @@
   }
 
   function setTargets(allOn) {
-    ["1", "2", "3", "4"].forEach(function (id) { state.targets[id] = allOn ? true : false; });
+    P.AGENTS.forEach(function (a) { state.targets[a.id] = allOn ? true : false; });
     state.targets.all = allOn;
     syncChips();
   }
@@ -591,7 +597,7 @@
   function demoReplies() {
     var ids = selectedTargets();
     var now = Date.now();
-    var names = { "1": "무삥", "2": "무뎅", "3": "무뚠", "4": "쏨땀" };
+    var names = { "1": "무삥", "2": "무뎅", "3": "무뚠", "4": "쏨땀", "5": "뮤즈" };
     ids.forEach(function (id, i) {
       setTimeout(function () {
         merge([{

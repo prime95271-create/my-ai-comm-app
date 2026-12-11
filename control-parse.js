@@ -13,7 +13,8 @@
     { id: "1", name: "무삥", role: "대장 · 총괄 지휘", color: "#ffc857" },
     { id: "2", name: "무뎅", role: "집필 · 카피", color: "#35d6c0" },
     { id: "3", name: "무뚠", role: "검증 · 비평", color: "#a78bfa" },
-    { id: "4", name: "쏨땀", role: "구간 점검", color: "#ff7a8a" }
+    { id: "4", name: "쏨땀", role: "구간 점검", color: "#ff7a8a" },
+    { id: "5", name: "뮤즈", role: "영감 · 아이디어", color: "#5b8cff" }
   ];
 
   var LEAD_RE = /^\s*\[(방\s*:\s*\d+|PC|나|\d+\s*번)\]\s*/;
@@ -109,7 +110,8 @@
     var humanLast = 0, humanLastBody = "", humanLastAt = 0;
     var today = dayKey(now);
     // 지시가 누구에게 간 것인지: [방:N] 이 있으면 그 번호만, 없으면 전체
-    var orderFor = { "1": 0, "2": 0, "3": 0, "4": 0 };
+    var orderFor = {};
+    AGENTS.forEach(function (a) { orderFor[a.id] = 0; });
 
     list.forEach(function (c) {
       var p = stripLeads(c.body);
@@ -124,7 +126,7 @@
           var m = /^방\s*:\s*(\d+)$/.exec(t);
           if (m) rooms.push(m[1]);
         });
-        if (!rooms.length) rooms = ["1", "2", "3", "4"];
+        if (!rooms.length) rooms = AGENTS.map(function (a) { return a.id; });
         rooms.forEach(function (id) {
           if (orderFor[id] != null && c._ts > orderFor[id]) orderFor[id] = c._ts;
         });

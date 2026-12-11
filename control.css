@@ -18,6 +18,7 @@
   --a2: #35d6c0;
   --a3: #a78bfa;
   --a4: #ff7a8a;
+  --a5: #5b8cff;
   --fs: 16px;
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
@@ -265,6 +266,7 @@ a { color: inherit; text-decoration: none; }
 .node[data-agent="2"] { left: 13%; top: 71%; --c: var(--a2); }
 .node[data-agent="3"] { left: 87%; top: 33%; --c: var(--a3); }
 .node[data-agent="4"] { left: 87%; top: 71%; --c: var(--a4); }
+.node[data-agent="5"] { left: 50%; top: 84%; --c: var(--a5); z-index: 8; }
 .node .disc {
   position: relative; display: grid; place-items: center;
   width: 74px; height: 74px; margin: 0 auto 7px; border-radius: 50%;
@@ -375,7 +377,7 @@ a { color: inherit; text-decoration: none; }
 .btn.ghost:hover { color: var(--ink); }
 .btn:disabled { opacity: .5; cursor: default; }
 
-.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; }
+.cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 11px; }
 .card {
   position: relative; overflow: hidden; text-align: left;
   border: 1px solid rgba(255, 255, 255, .075);
@@ -468,6 +470,7 @@ a { color: inherit; text-decoration: none; }
 .chip[data-target="2"].on { border-color: color-mix(in srgb, var(--a2) 70%, transparent); background: color-mix(in srgb, var(--a2) 16%, transparent); }
 .chip[data-target="3"].on { border-color: color-mix(in srgb, var(--a3) 70%, transparent); background: color-mix(in srgb, var(--a3) 16%, transparent); }
 .chip[data-target="4"].on { border-color: color-mix(in srgb, var(--a4) 70%, transparent); background: color-mix(in srgb, var(--a4) 16%, transparent); }
+.chip[data-target="5"].on { border-color: color-mix(in srgb, var(--a5) 70%, transparent); background: color-mix(in srgb, var(--a5) 16%, transparent); }
 
 #cmd-input {
   width: 100%; min-height: 108px; resize: vertical;
@@ -559,6 +562,9 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* ── 반응형 ───────────────────────────────────────────────── */
+@media (max-width: 1080px) {
+  .cards { grid-template-columns: repeat(3, 1fr); }
+}
 @media (max-width: 900px) {
   .cards { grid-template-columns: repeat(2, 1fr); }
 }
@@ -583,6 +589,7 @@ a { color: inherit; text-decoration: none; }
   .node[data-agent="2"] { left: 17%; top: 76%; }
   .node[data-agent="3"] { left: 83%; top: 26%; }
   .node[data-agent="4"] { left: 83%; top: 76%; }
+  .node[data-agent="5"] { left: 50%; top: 82%; }
   .node .disc { width: 56px; height: 56px; margin-bottom: 5px; }
   .node .disc b { font-size: 21px; }
   .node .nm { font-size: 11.5px; }

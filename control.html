@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="관제탑">
-<meta name="description" content="네 마리 피클의 작업 상황과 진행률을 한눈에 보는 3D 관제탑">
+<meta name="description" content="다섯 마리 피클의 작업 상황과 진행률을 한눈에 보는 3D 관제탑">
 <title>3D 피클 관제탑</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -67,7 +67,7 @@
           <circle class="gauge-arc" id="gauge-arc" cx="100" cy="100" r="86"/>
         </svg>
         <div class="core-num"><b id="total-pct">--</b><i>%</i></div>
-        <div class="core-cap">총 진행률 <span id="total-meta">· 회신 0/4</span></div>
+        <div class="core-cap">총 진행률 <span id="total-meta">· 회신 0/5</span></div>
       </div>
 
       <div class="node" data-agent="1" id="node-1" role="button" tabindex="0" aria-label="1번 무삥 최근 보고">
@@ -85,6 +85,10 @@
       <div class="node" data-agent="4" id="node-4" role="button" tabindex="0" aria-label="4번 쏨땀 최근 보고">
         <span class="disc"><b>4</b><i class="halo"></i></span>
         <span class="nm">쏨땀</span><span class="st">—</span>
+      </div>
+      <div class="node" data-agent="5" id="node-5" role="button" tabindex="0" aria-label="5번 뮤즈 최근 보고">
+        <span class="disc"><b>5</b><i class="halo"></i></span>
+        <span class="nm">뮤즈</span><span class="st">—</span>
       </div>
 
       <div class="cursors" id="cursors" aria-hidden="true"></div>
@@ -123,6 +127,7 @@
         <button class="chip on" data-target="2" type="button" aria-pressed="true"><span class="d"></span>2번 무뎅</button>
         <button class="chip on" data-target="3" type="button" aria-pressed="true"><span class="d"></span>3번 무뚠</button>
         <button class="chip on" data-target="4" type="button" aria-pressed="true"><span class="d"></span>4번 쏨땀</button>
+        <button class="chip on" data-target="5" type="button" aria-pressed="true"><span class="d"></span>5번 뮤즈</button>
       </div>
 
       <textarea id="cmd-input" placeholder="예) 29장은 다음 장에서 풀리더라도 그 자리에서 뜻이 잡히게 써라. 절대 줄이지 마라." aria-label="지시 사항"></textarea>
