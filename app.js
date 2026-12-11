@@ -12,8 +12,8 @@
   var FONT_MIN = 13;
   var FONT_MAX = 26;
   var STORE = "myaicomm.v1";
-  var ROOMS = ["all", "1", "2", "3", "4"];
-  var ROOM_LABEL = { all: "전체", "1": "1번", "2": "2번", "3": "3번", "4": "4번" };
+  var ROOMS = ["all", "1", "2", "3", "4", "5"];
+  var ROOM_LABEL = { all: "전체", "1": "1번", "2": "2번", "3": "3번", "4": "4번", "5": "5번" };
 
   var ROOM_RE = /\[방\s*:\s*(\d+)\s*\]/;
   var AI_TAG_RE = /\[(\d+)\s*번\]/;
@@ -105,7 +105,7 @@
   function matchesRoom(body, room) {
     if (room === "all") return true;
     var head = (body || "").slice(0, 80), m;
-    // 그 AI가 쓴 글은 자기 탭에도 모인다 ([4번] 쏨땀의 보고가 4번 탭에서 빠지지 않도록)
+    // 그 AI가 쓴 글은 자기 탭에도 모인다 ([4번] 쏨땀·[5번] 뮤즈의 보고가 자기 탭에서 빠지지 않도록)
     m = AI_TAG_RE.exec(head);
     if (m && m[1] === room) return true;
     m = ROOM_RE.exec(head);
