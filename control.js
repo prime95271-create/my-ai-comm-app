@@ -849,6 +849,15 @@
     }
 
     if ("serviceWorker" in navigator && location.protocol === "https:") {
+      // 이전 버전 서비스워커가 돌고 있었으면, 새 버전이 화면을 넘겨받는 순간 한 번만
+      // 새로 불러 와서 배포된 관제탑(5번 자리 포함)을 바로 보여 준다.
+      var hadSW = !!navigator.serviceWorker.controller;
+      var swReloading = false;
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (!hadSW || swReloading) return;
+        swReloading = true;
+        location.reload();
+      });
       navigator.serviceWorker.register("./sw.js").catch(function () {});
     }
   }

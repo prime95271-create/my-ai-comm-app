@@ -25,7 +25,10 @@ var ASSETS = [
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(CACHE).then(function (cache) {
-      return cache.addAll(ASSETS);
+      // 브라우저 HTTP 캐시(최대 10분)를 건너뛰고 받아야 새 배포가 바로 반영된다.
+      return cache.addAll(ASSETS.map(function (url) {
+        return new Request(new URL(url, self.location.href).href, { cache: "reload" });
+      }));
     }).then(function () {
       return self.skipWaiting();
     })
@@ -56,7 +59,7 @@ self.addEventListener("fetch", function (event) {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(request).then(function (response) {
+    fetch(request, { cache: "no-cache" }).then(function (response) {
       if (response && response.ok) {
         var copy = response.clone();
         caches.open(CACHE).then(function (cache) {
