@@ -14,7 +14,8 @@
     { id: "2", name: "무뎅", role: "집필 · 카피", color: "#35d6c0" },
     { id: "3", name: "무뚠", role: "검증 · 비평", color: "#a78bfa" },
     { id: "4", name: "쏨땀", role: "구간 점검", color: "#ff7a8a" },
-    { id: "5", name: "뮤즈", role: "영감 · 아이디어", color: "#5b8cff" }
+    { id: "5", name: "뮤즈", role: "영감 · 아이디어", color: "#5b8cff" },
+    { id: "6", name: "지티", role: "원고 검토 · 편집", color: "#61e5ff" }
   ];
 
   var LEAD_RE = /^\s*\[(방\s*:\s*\d+|PC|나|\d+\s*번)\]\s*/;
@@ -22,7 +23,7 @@
   function stripLeads(body) {
     var s = String(body || "").replace(/\r\n/g, "\n");
     var tags = [], m;
-    for (var i = 0; i < 6; i++) {
+    for (var i = 0; i <= AGENTS.length; i++) {
       m = LEAD_RE.exec(s);
       if (!m) break;
       tags.push(m[1]);

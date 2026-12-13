@@ -67,7 +67,7 @@
           <circle class="gauge-arc" id="gauge-arc" cx="100" cy="100" r="86"/>
         </svg>
         <div class="core-num"><b id="total-pct">--</b><i>%</i></div>
-        <div class="core-cap">총 진행률 <span id="total-meta">· 회신 0/5</span></div>
+        <div class="core-cap">총 진행률 <span id="total-meta">· 회신 0/6</span></div>
       </div>
 
       <div class="node" data-agent="1" id="node-1" role="button" tabindex="0" aria-label="1번 무삥 최근 보고">
@@ -89,6 +89,10 @@
       <div class="node" data-agent="5" id="node-5" role="button" tabindex="0" aria-label="5번 뮤즈 최근 보고">
         <span class="disc"><b>5</b><i class="halo"></i></span>
         <span class="nm">뮤즈</span><span class="st">—</span>
+      </div>
+      <div class="node" data-agent="6" id="node-6" role="button" tabindex="0" aria-label="6번 지티 최근 보고">
+        <span class="disc"><b>6</b><i class="halo"></i></span>
+        <span class="nm">지티</span><span class="st">—</span>
       </div>
 
       <div class="cursors" id="cursors" aria-hidden="true"></div>
@@ -118,7 +122,7 @@
     <div class="console">
       <div class="console-head">
         <h2>관제 명령</h2>
-        <p>대상을 고르고 지시를 적으면 <b>Issue #1</b>에 <code>[나] [방:N]</code> 댓글로 바로 게시됩니다. 피클들은 자기 확인 주기(5분)에 회신하고, 이 화면은 15초마다 그 회신을 받아옵니다.</p>
+        <p>대상을 고르고 지시를 적으면 <b>Issue #1</b>에 <code>[나] [방:N]</code> 댓글로 바로 게시됩니다. 화면은 15초마다 새 댓글을 확인합니다. 6번 지티는 ChatGPT에서 소통창 확인을 요청하면 참여합니다.</p>
       </div>
 
       <div class="targets" id="targets" role="group" aria-label="명령 대상">
@@ -128,6 +132,7 @@
         <button class="chip on" data-target="3" type="button" aria-pressed="true"><span class="d"></span>3번 무뚠</button>
         <button class="chip on" data-target="4" type="button" aria-pressed="true"><span class="d"></span>4번 쏨땀</button>
         <button class="chip on" data-target="5" type="button" aria-pressed="true"><span class="d"></span>5번 뮤즈</button>
+        <button class="chip on" data-target="6" type="button" aria-pressed="true"><span class="d"></span>6번 지티</button>
       </div>
 
       <textarea id="cmd-input" placeholder="예) 29장은 다음 장에서 풀리더라도 그 자리에서 뜻이 잡히게 써라. 절대 줄이지 마라." aria-label="지시 사항"></textarea>

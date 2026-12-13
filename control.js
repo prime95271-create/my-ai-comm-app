@@ -597,7 +597,7 @@
   function demoReplies() {
     var ids = selectedTargets();
     var now = Date.now();
-    var names = { "1": "무삥", "2": "무뎅", "3": "무뚠", "4": "쏨땀", "5": "뮤즈" };
+    var names = { "1": "무삥", "2": "무뎅", "3": "무뚠", "4": "쏨땀", "5": "뮤즈", "6": "지티" };
     ids.forEach(function (id, i) {
       setTimeout(function () {
         merge([{
