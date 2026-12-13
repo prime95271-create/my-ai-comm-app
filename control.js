@@ -11,6 +11,9 @@
   var STORE = "myaicomm.v1";
   var DEFAULT_REPO = "prime95271-create/my-ai-comm";
   var POLL_MS = 15000;
+  var PAGE_SIZE = 100;   // GitHub 댓글 API 한 페이지 최대 건수
+  var LATEST_PAGES = 3;  // 첫 로드·강제 새로고침에서 읽는 최근 페이지 수(최대 300건)
+  var CATCHUP_PAGES = 5; // since 폴링 한 번에 따라잡는 최대 페이지 수(최대 500건)
   var P = window.PickleParse;
 
   var state = {
@@ -131,6 +134,63 @@
     return added;
   }
 
+  /* ── 댓글 페이지 받기 ────────────────────────────────────────
+   * GitHub 댓글 API는 sort·direction 을 무시하고 늘 오래된 순으로 준다.
+   * 그래서 마지막 페이지(가장 최근 댓글)를 먼저 알아내야 최신 대화가 보인다.
+   */
+  function lastPageOf(link) {
+    if (!link) return 0;
+    var m = /[?&]page=(\d+)[^>]*>;\s*rel="last"/.exec(link);
+    if (!m) return 0;
+    var n = parseInt(m[1], 10);
+    return n > 0 ? n : 0;
+  }
+
+  async function commentsPage(params, page) {
+    var res = await api("/issues/" + ISSUE + "/comments?per_page=" + PAGE_SIZE + params + "&page=" + page);
+    if (!res.ok) throw new Error(describe(res));
+    var batch = await res.json();
+    return { res: res, batch: Array.isArray(batch) ? batch : [] };
+  }
+
+  /* 마지막 페이지(가장 최근 댓글 페이지)를 알아내 그 앞 2페이지까지 함께 받는다. */
+  async function fetchLatest() {
+    var last = 0;
+    try {
+      // Issue의 전체 댓글 수로 마지막 페이지를 계산한다 (헤더 노출 여부에 기대지 않는 경로).
+      var info = await api("/issues/" + ISSUE);
+      if (info.ok) {
+        var d = await info.json();
+        if (d && d.comments >= 0) last = Math.max(1, Math.ceil(d.comments / PAGE_SIZE));
+      }
+    } catch (e) { /* 아래 Link 헤더 경로로 */ }
+    var first = null;
+    if (!last) {
+      first = await commentsPage("", 1);
+      last = lastPageOf(first.res.headers.get("link")) || 1;
+    }
+    var start = Math.max(1, last - (LATEST_PAGES - 1));
+    var out = [];
+    for (var p = start; p <= last; p++) {
+      if (p === 1 && first) { out = out.concat(first.batch); continue; }
+      var r = await commentsPage("", p);
+      out = out.concat(r.batch);
+      if (r.batch.length < PAGE_SIZE) break;
+    }
+    return out;
+  }
+
+  /* since 폴링 — 새 댓글이 100건을 넘으면 마지막 페이지까지 이어 받는다. */
+  async function fetchSince(since) {
+    var q = "&since=" + encodeURIComponent(since), out = [];
+    for (var p = 1; p <= CATCHUP_PAGES; p++) {
+      var r = await commentsPage(q, p);
+      out = out.concat(r.batch);
+      if (r.batch.length < PAGE_SIZE) break;
+    }
+    return out;
+  }
+
   async function pull(force) {
     if (!state.demo && (!state.cfg.token || !state.cfg.repo)) {
       setConn("wait", "토큰 없음");
@@ -142,17 +202,13 @@
     state.polling = true;
     if (isFirst || el.conn.classList.contains("err")) setConn("wait", "동기화 중");
     try {
-      var res, batch;
+      var batch;
       if (state.demo) {
         batch = demoComments();
-        res = { ok: true };
       } else {
-        var q = force || !state.since
-          ? "?per_page=100&sort=created&direction=desc&page=1"
-          : "?per_page=100&since=" + encodeURIComponent(state.since);
-        res = await api("/issues/" + ISSUE + "/comments" + q);
-        if (!res.ok) throw new Error(describe(res));
-        batch = await res.json();
+        batch = (force || !state.since)
+          ? await fetchLatest()
+          : await fetchSince(state.since);
       }
       var added = merge(batch);
       analyse();
